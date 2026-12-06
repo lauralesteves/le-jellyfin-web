@@ -112,14 +112,15 @@ html {
     background-image: none;
     display: flex;
     align-items: center;
-    gap: 0.5em;
     white-space: nowrap;
 }
 
+// A margin, not flex gap: webOS 3.4 (Chromium 38) has no gap in flexbox.
 .leLogoIcon {
     height: 1.6em;
     width: 1.6em;
     border-radius: 22%;
+    margin-right: 0.5em;
 }
 
 .backgroundContainer,
