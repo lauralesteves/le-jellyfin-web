@@ -153,7 +153,9 @@ export function loadRecentlyAdded(
     options: SectionOptions
 ) {
     elem.classList.remove('verticalSection');
-    const excludeViewTypes = ['playlists', 'livetv', 'boxsets', 'channels', 'folders'];
+    // LE Jellyfin: no "Recentes em Filmes" row. Not through the user's LatestItemsExcludes: the server
+    // also drops those libraries from Continue Watching.
+    const excludeViewTypes = ['playlists', 'livetv', 'boxsets', 'channels', 'folders', 'movies'];
     const userExcludeItems = user.Configuration?.LatestItemsExcludes ?? [];
 
     userViews.forEach(item => {
