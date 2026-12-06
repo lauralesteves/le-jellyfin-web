@@ -123,7 +123,8 @@ const LibraryToolbar: FC = () => {
                             marginLeft: 1
                         }}
                     >
-                        <Chip label={itemCountDisplay} />
+                        {/* LE Jellyfin: no item count chip; only the page range if a list still pages. */}
+                        {isPaginationRequired && <Chip label={itemCountDisplay} />}
 
                         {hasFilters && (
                             <Button
