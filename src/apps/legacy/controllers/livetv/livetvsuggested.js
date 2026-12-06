@@ -205,7 +205,9 @@ export default function (view, params) {
     }
 
     function getTabContainers() {
-        return view.querySelectorAll('.pageTabContent');
+        // LE Jellyfin: the tab manager matches tabs to containers by position, and the stock
+        // containers (data-index 9x) come first in the page, so list only Canais.
+        return view.querySelectorAll('.pageTabContent[data-index="0"]');
     }
 
     function initTabs() {
