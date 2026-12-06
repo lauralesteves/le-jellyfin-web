@@ -31,6 +31,10 @@ const recordingsTabContent: LibraryTabContent = {
 
 const channelsTabContent: LibraryTabContent = {
     viewType: LibraryTab.Channels,
+    // LE Jellyfin: the tab shows the IPTV folders (LeFoldersView); paging and filters belong to the
+    // flat list and would only confuse there.
+    isPaginationEnabled: false,
+    isBtnFilterEnabled: false,
     isBtnGridListEnabled: false,
     isBtnSortEnabled: false,
     isAlphabetPickerEnabled: false
