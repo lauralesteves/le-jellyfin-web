@@ -130,7 +130,7 @@ export function createCatalog(container, options) {
     function header(title) {
         if (stack.length < 2) return '';
         return '<div class="sectionTitleContainer padded-left" style="width:100%;">'
-            + '<button type="button" is="emby-button" class="button-flat button-flat-mini sectionTitleTextButton leCatBack">'
+            + '<button type="button" is="emby-button" class="button-flat button-flat-mini sectionTitleTextButton leCatBack" style="background:none;border:0;padding:.3em 0;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center;">'
             + '<span class="material-icons arrow_back" aria-hidden="true"></span>'
             + '<h2 class="sectionTitle sectionTitle-cards" style="display:inline-block;vertical-align:middle;margin-left:.5em;">'
             + escapeHtml(title) + '</h2></button></div>';

@@ -32,6 +32,18 @@ interface LeFolder {
     channels: string[];
 }
 
+// A plain button: no browser border or background around the back arrow and the folder name.
+const BACK_STYLE: React.CSSProperties = {
+    background: 'none',
+    border: 0,
+    padding: '.3em 0',
+    color: 'inherit',
+    font: 'inherit',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center'
+};
+
 const LeFoldersView: FC = () => {
     const { api, user, __legacyApiClient__ } = useApi();
     const [current, setCurrent] = useState<number | null>(null);
@@ -168,6 +180,7 @@ const LeFoldersView: FC = () => {
                     <button
                         type='button'
                         className='button-flat button-flat-mini sectionTitleTextButton leBtnFolders'
+                        style={BACK_STYLE}
                         onClick={closeFolder}
                     >
                         <span className='material-icons arrow_back' aria-hidden='true' />
