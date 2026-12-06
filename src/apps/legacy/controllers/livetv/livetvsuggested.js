@@ -156,10 +156,9 @@ function renderItems(page, items, sectionClass, overlayButton, cardOptions) {
 function getTabs() {
     // LE Jellyfin: only Canais (IPTV folders) and Catálogo (the panel's movies and series). Without
     // a guide or recordings the stock Programs/Guide/Recordings/Schedule/Series tabs are empty.
+    // One page now (Canais and Catálogo below it): a single tab, whose bar the page hides.
     return [{
         name: globalize.translate('Channels')
-    }, {
-        name: 'Catálogo'
     }];
 }
 
@@ -210,14 +209,14 @@ export default function (view, params) {
     }
 
     function initTabs() {
-        mainTabsManager.setTabs(view, currentTabIndex, getTabs, getTabContainers, onBeforeTabChange, onTabChange);
+        const { tabsContainer } = mainTabsManager.setTabs(view, currentTabIndex, getTabs, getTabContainers, onBeforeTabChange, onTabChange);
+        // LE Jellyfin: one tab, so no tab bar (shown again when the page hides).
+        tabsContainer?.classList.add('leHideTabs');
     }
 
     function getTabController(page, index, callback) {
-        // LE Jellyfin: 0 = Canais (folders), 1 = Catálogo.
-        const depends = index === 1 ? 'lecatalog' : 'livetvchannels';
-
-        import(`../livetv/${depends}`).then(({ default: ControllerFactory }) => {
+        // LE Jellyfin: the only tab, Canais with the Catálogo below.
+        import('../livetv/livetvchannels').then(({ default: ControllerFactory }) => {
             let controller = tabControllers[index];
 
             if (!controller) {
@@ -324,6 +323,7 @@ export default function (view, params) {
         }
 
         inputManager.off(window, onInputCommand);
+        document.querySelector('.leHideTabs')?.classList.remove('leHideTabs');
     });
     view.addEventListener('viewdestroy', function () {
         tabControllers.forEach(function (tabController) {

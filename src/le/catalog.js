@@ -4,6 +4,8 @@
 // (see ./player). Plain DOM, so the TV layout (legacy) and the modern layout share it.
 //
 // Levels: home (movie and series folders) > folder (posters) > series (seasons) > season (episodes).
+// It sits below Canais on the Streaming page; options.onChange(deep) tells the page when it leaves
+// (or returns to) the home level, so the page can hide the channels meanwhile.
 import { play, isOpen } from './player';
 
 const PAGE = 60;
@@ -70,6 +72,7 @@ function rating(value) {
 export function createCatalog(container, options) {
     const getUrl = options.getUrl; // path -> absolute URL on the Jellyfin server
     const focus = options.focus || function () { /* modern layout: no remote focus */ };
+    const onChange = options.onChange || function () { /* nothing to sync */ };
     const stack = [{ level: 'home' }];
     let index = null;
     const lists = {};
@@ -125,6 +128,7 @@ export function createCatalog(container, options) {
 
     function push(state) {
         stack.push(state);
+        window.scrollTo(0, 0);
         show();
     }
 
@@ -138,15 +142,17 @@ export function createCatalog(container, options) {
             const series = data.series.map(function (f, i) {
                 return folderCard(1000 + i, f.name, f.count + ' séries', 'tv');
             }).join('');
-            container.innerHTML = '<h2 class="sectionTitle sectionTitle-cards padded-left">Filmes</h2>' + grid(movies)
-                + '<h2 class="sectionTitle sectionTitle-cards padded-left" style="margin-top:1em;">Séries</h2>' + grid(series);
+            // One row: the movie folders, then the series folders (icon and count tell them apart).
+            container.innerHTML = '<h2 class="sectionTitle sectionTitle-cards padded-left">Catálogo</h2>'
+                + grid(movies + series);
             bind('.leCatFolder', function (i, node) {
                 top().focusIndex = Array.prototype.indexOf.call(container.querySelectorAll('.leCatFolder'), node);
                 const kind = i >= 1000 ? 'series' : 'movies';
                 const folder = kind === 'series' ? data.series[i - 1000] : data.movies[i];
                 push({ level: 'folder', kind: kind, folder: folder, shown: PAGE });
             });
-            refocus('.leCatFolder');
+            // At home only after coming back from a folder: on arrival Canais has the focus.
+            if (top().focusIndex !== undefined) refocus('.leCatFolder');
         });
     }
 
@@ -257,6 +263,7 @@ export function createCatalog(container, options) {
 
     function show() {
         const state = top();
+        onChange(stack.length > 1);
         let job;
         if (state.level === 'home') job = renderHome();
         else if (state.level === 'folder') job = renderFolder(state);

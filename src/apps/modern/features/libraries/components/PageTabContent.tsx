@@ -7,7 +7,6 @@ import type { LibraryTabContent } from 'types/libraryTabContent';
 import GenresView from './GenresView';
 import GuideView from './GuideView';
 import ItemsView from './ItemsView';
-import LeCatalogView from './LeCatalogView';
 import LeFoldersView from './LeFoldersView';
 import ProgramsSectionView from './ProgramsSectionView';
 import SuggestionsSectionView from './SuggestionsSectionView';
@@ -64,12 +63,6 @@ const PageTabContent: FC<PageTabContentProps> = ({ parentId, currentTab }) => {
     if (currentTab.viewType === LibraryTab.Channels) {
         return (
             <LeFoldersView />
-        );
-    }
-
-    if (currentTab.viewType === LibraryTab.LeCatalog) {
-        return (
-            <LeCatalogView />
         );
     }
 

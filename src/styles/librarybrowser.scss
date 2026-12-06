@@ -1488,3 +1488,8 @@ div:not(.sectionTitleContainer-cards) > .sectionTitle-cards {
     margin: 0;
     width: fit-content;
 }
+
+// LE Jellyfin: Streaming is one page with a single tab, so its tab bar is hidden.
+.headerTabs.leHideTabs {
+    display: none !important;
+}

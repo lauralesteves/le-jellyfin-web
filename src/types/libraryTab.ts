@@ -24,8 +24,6 @@ export enum LibraryTab {
     Photos = 'photos',
     Videos = 'videos',
     Books = 'books',
-    /** LE Jellyfin: the IPTV panel's movies and series (Streaming > Catálogo). */
-    LeCatalog = 'lecatalog',
     MusicVideos = 'musicvideos',
     Folders = 'folders',
     Mixed = 'mixed'

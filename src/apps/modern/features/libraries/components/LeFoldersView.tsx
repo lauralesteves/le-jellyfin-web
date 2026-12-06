@@ -3,7 +3,7 @@ import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-field
 import { getLiveTvApi } from '@jellyfin/sdk/lib/utils/api/live-tv-api';
 import Box from '@mui/material/Box';
 import { useQuery } from '@tanstack/react-query';
-import React, { type FC, type MouseEvent, useCallback, useMemo, useState } from 'react';
+import React, { type FC, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Cards from 'components/cardbuilder/Card/Cards';
 import { CardShape } from 'components/cardbuilder/utils/shape';
@@ -11,8 +11,10 @@ import NoItemsMessage from 'components/common/NoItemsMessage';
 import Loading from 'components/loading/LoadingComponent';
 import ItemsContainer from 'elements/emby-itemscontainer/ItemsContainer';
 import { useApi } from 'hooks/useApi';
+import globalize from 'lib/globalize';
 import type { ItemDto } from 'types/base/models/item-dto';
 import type { CardOptions } from 'types/cardOptions';
+import { createCatalog } from 'le/catalog';
 
 import ItemsView from './ItemsView';
 
@@ -21,6 +23,8 @@ import ItemsView from './ItemsView';
  * Jellyfin drops group-title, so the server's jellyfin-proxy serves the folders at
  * /le/groups.json as folder -> channel numbers (the m3u's tvg-chno, Jellyfin's ChannelNumber).
  * Without that file this falls back to the stock flat list (ItemsView).
+ * Below the folders sits the Catálogo row (src/le/catalog.js); while a channel folder or a catalog
+ * folder is open, the other one is hidden.
  */
 interface LeFolder {
     name: string;
@@ -34,6 +38,8 @@ const LeFoldersView: FC = () => {
         setCurrent(parseInt(e.currentTarget.dataset.index ?? '0', 10));
     }, []);
     const closeFolder = useCallback(() => setCurrent(null), []);
+    const [ catalogDeep, setCatalogDeep ] = useState(false);
+    const catalogRef = useRef<HTMLDivElement>(null);
 
     const groups = useQuery({
         queryKey: ['LeJellyfin', 'Groups', api?.basePath],
@@ -69,15 +75,42 @@ const LeFoldersView: FC = () => {
             .filter((channel): channel is ItemDto => !!channel);
     }, [current, groups.data, channels.data]);
 
+    const hasGroups = !!groups.data;
+    useEffect(() => {
+        if (!hasGroups || !catalogRef.current || !api) return;
+        const base = api.basePath.replace(/\/$/, '');
+        const catalog = createCatalog(catalogRef.current, {
+            getUrl: (path: string) => `${base}/${path}`,
+            onChange: setCatalogDeep
+        });
+        void catalog.show();
+        return () => catalog.destroy();
+    }, [ api, hasGroups ]);
+
     if (groups.isPending) return <Loading />;
     // No groups.json (or an empty one): the stock channel list.
     if (!groups.data) return <ItemsView />;
 
-    if (current === null) {
+    return (
+        <Box className='padded-bottom-page'>
+            {!catalogDeep && renderChannels(groups.data)}
+            <Box ref={catalogRef} className='padded-top' sx={{ display: current === null ? 'block' : 'none' }} />
+        </Box>
+    );
+
+    function renderChannels(folders: LeFolder[]) {
+        if (current === null) {
+            return renderFolders(folders);
+        }
+        return renderFolder(folders[current]);
+    }
+
+    function renderFolders(folders: LeFolder[]) {
         return (
-            <Box className='padded-bottom-page'>
+            <>
+                <h2 className='sectionTitle sectionTitle-cards padded-left'>{globalize.translate('Channels')}</h2>
                 <div className='itemsContainer vertical-wrap padded-left padded-right'>
-                    {groups.data.map((folder, index) => (
+                    {folders.map((folder, index) => (
                         <button
                             key={folder.name}
                             type='button'
@@ -100,50 +133,52 @@ const LeFoldersView: FC = () => {
                         </button>
                     ))}
                 </div>
-            </Box>
+            </>
         );
     }
 
-    const cardOptions: CardOptions = {
-        shape: CardShape.Square,
-        showTitle: true,
-        centerText: true,
-        coverImage: true,
-        context: 'livetv',
-        showDetailsMenu: true,
-        showCurrentProgram: true,
-        showCurrentProgramTime: true,
-        serverId: __legacyApiClient__?.serverId()
-    };
+    function renderFolder(folder: LeFolder) {
+        const cardOptions: CardOptions = {
+            shape: CardShape.Square,
+            showTitle: true,
+            centerText: true,
+            coverImage: true,
+            context: 'livetv',
+            showDetailsMenu: true,
+            showCurrentProgram: true,
+            showCurrentProgramTime: true,
+            serverId: __legacyApiClient__?.serverId()
+        };
 
-    return (
-        <Box className='padded-bottom-page'>
-            <div className='sectionTitleContainer padded-left'>
-                <button
-                    type='button'
-                    className='button-flat button-flat-mini sectionTitleTextButton leBtnFolders'
-                    onClick={closeFolder}
-                >
-                    <span className='material-icons arrow_back' aria-hidden='true' />
-                    <h2 className='sectionTitle sectionTitle-cards' style={{ display: 'inline-block', verticalAlign: 'middle', marginLeft: '.5em' }}>
-                        {groups.data[current].name}
-                    </h2>
-                </button>
-            </div>
-            {channels.isPending ? (
-                <Loading />
-            ) : (
-                <ItemsContainer
-                    className='vertical-wrap padded-left padded-right'
-                    reloadItems={channels.refetch}
-                >
-                    {folderItems.length ?
-                        <Cards items={folderItems} cardOptions={cardOptions} /> :
-                        <NoItemsMessage message='MessageNoItemsAvailable' />}
-                </ItemsContainer>
-            )}
-        </Box>
-    );
+        return (
+            <>
+                <div className='sectionTitleContainer padded-left'>
+                    <button
+                        type='button'
+                        className='button-flat button-flat-mini sectionTitleTextButton leBtnFolders'
+                        onClick={closeFolder}
+                    >
+                        <span className='material-icons arrow_back' aria-hidden='true' />
+                        <h2 className='sectionTitle sectionTitle-cards' style={{ display: 'inline-block', verticalAlign: 'middle', marginLeft: '.5em' }}>
+                            {folder.name}
+                        </h2>
+                    </button>
+                </div>
+                {channels.isPending ? (
+                    <Loading />
+                ) : (
+                    <ItemsContainer
+                        className='vertical-wrap padded-left padded-right'
+                        reloadItems={channels.refetch}
+                    >
+                        {folderItems.length ?
+                            <Cards items={folderItems} cardOptions={cardOptions} /> :
+                            <NoItemsMessage message='MessageNoItemsAvailable' />}
+                    </ItemsContainer>
+                )}
+            </>
+        );
+    }
 };
 
 export default LeFoldersView;

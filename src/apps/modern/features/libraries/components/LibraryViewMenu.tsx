@@ -40,7 +40,8 @@ const LibraryViewMenu: FC = () => {
     const currentRoute = LibraryRoutes.find(({ path }) => path === location.pathname);
     const currentTab = currentRoute?.views.find(({ index }) => index === activeTab);
 
-    if (!currentTab || !currentRoute) return null;
+    // LE Jellyfin: a single view (Streaming) needs no menu.
+    if (!currentTab || !currentRoute || currentRoute.views.length < 2) return null;
 
     if (currentRoute.views.length <= INLINE_VIEWS_MAX) {
         return (

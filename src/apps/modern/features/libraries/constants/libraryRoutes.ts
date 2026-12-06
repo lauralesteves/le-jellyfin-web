@@ -8,19 +8,14 @@ export const LibraryRoutes: LibraryRoute[] = [
     {
         path: '/livetv',
         type: CollectionType.Livetv,
-        // LE Jellyfin: Streaming shows only Canais (IPTV folders) and Catálogo (the panel's movies
-        // and series); without a guide or recordings the stock tabs are empty.
+        // LE Jellyfin: Streaming is one page, Canais (IPTV folders) with the Catálogo (the panel's
+        // movies and series) below; without a guide or recordings the stock tabs are empty.
         views: [
             {
                 index: 0,
                 label: 'Channels',
                 view: LibraryTab.Channels,
                 isDefault: true
-            },
-            {
-                index: 1,
-                label: 'LeCatalog',
-                view: LibraryTab.LeCatalog
             }
         ]
     },

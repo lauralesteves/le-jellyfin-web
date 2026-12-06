@@ -63,19 +63,9 @@ export const guideTabContent: LibraryTabContent = {
     viewType: LibraryTab.Guide
 };
 
-const leCatalogTabContent: LibraryTabContent = {
-    viewType: LibraryTab.LeCatalog,
-    isPaginationEnabled: false,
-    isBtnFilterEnabled: false,
-    isBtnGridListEnabled: false,
-    isBtnSortEnabled: false,
-    isAlphabetPickerEnabled: false
-};
-
-// LE Jellyfin: Canais and Catálogo only (see libraryRoutes).
+// LE Jellyfin: one page, Canais with the Catálogo below (see libraryRoutes).
 const liveTvViews: Record<number, LibraryTabContent> = {
-    0: channelsTabContent,
-    1: leCatalogTabContent
+    0: channelsTabContent
 };
 
 export default liveTvViews;

@@ -66,15 +66,13 @@
                 </div>
             </div>
             <div is="emby-itemscontainer" id="items" class="itemsContainer vertical-wrap padded-left padded-right"></div>
+            <div class="leCatalog padded-top padded-bottom-page"></div>
             <div class="flex align-items-center justify-content-center flex-wrap-wrap padded-top padded-left padded-right padded-bottom focuscontainer-x">
                 <div class="paging"></div>
             </div>
         </div>
-        <!-- LE Jellyfin: Streaming shows only Canais (0) and Catálogo (1); the stock tabs keep their
-             markup under unused indexes (9x) so upstream merges stay small. -->
-        <div class="pageTabContent" id="leCatalogTab" data-index="1">
-            <div class="leCatalog padded-bottom-page"></div>
-        </div>
+        <!-- LE Jellyfin: Streaming is one page (Canais, then Catálogo below); the stock tabs keep
+             their markup under unused indexes (9x) so upstream merges stay small. -->
         <div class="pageTabContent" id="recordingsTab" data-index="93">
             <div id="latestRecordings" class="verticalSection hide">
                 <div class="sectionTitleContainer sectionTitleContainer-cards padded-left">

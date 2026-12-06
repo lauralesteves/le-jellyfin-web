@@ -6,6 +6,8 @@ import inputManager from 'scripts/inputManager';
 import * as userSettings from 'scripts/settings/userSettings';
 import Events from 'utils/events';
 import { setFilterStatus } from 'components/filterdialog/filterIndicator';
+import globalize from 'lib/globalize';
+import { createCatalog } from 'le/catalog';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 
@@ -190,7 +192,9 @@ export default function (view, params, tabContent) {
                 + '</div></button>';
         }).join('');
         const elem = context.querySelector('#items');
-        elem.innerHTML = html;
+        elem.innerHTML = '<h2 class="sectionTitle sectionTitle-cards" style="width:100%;">'
+            + escapeHtml(globalize.translate('Channels')) + '</h2>' + html;
+        showCatalog(context);
         for (const button of elem.querySelectorAll('.leFolder')) {
             button.addEventListener('click', function () {
                 openFolder(context, parseInt(button.getAttribute('data-index'), 10));
@@ -220,6 +224,8 @@ export default function (view, params, tabContent) {
             }).filter(Boolean);
             const elem = context.querySelector('#items');
             elem.innerHTML = getFolderHeaderHtml(folder.name) + getChannelsHtml(items);
+            setCatalogVisible(context, false);
+            window.scrollTo(0, 0);
             imageLoader.lazyChildren(elem);
             elem.querySelector('.leBtnFolders').addEventListener('click', function () {
                 closeFolder(context);
@@ -248,11 +254,42 @@ export default function (view, params, tabContent) {
         });
     }
 
-    // Back on the remote inside a folder returns to the folders instead of leaving the page.
+    // LE Jellyfin: the Catálogo row below Canais (src/le/catalog.js). While one of the two is
+    // opened (a channel folder, or a catalog folder or series) the other one is hidden.
+    function setCatalogVisible(context, visible) {
+        context.querySelector('.leCatalog').classList.toggle('hide', !visible);
+    }
+
+    function showCatalog(context) {
+        setCatalogVisible(context, true);
+        if (!catalog) {
+            catalog = createCatalog(context.querySelector('.leCatalog'), {
+                getUrl: (path) => ApiClient.getUrl(path),
+                focus: (elem) => focusElem(elem),
+                onChange: (deep) => {
+                    context.querySelector('#items').classList.toggle('hide', deep);
+                }
+            });
+            catalog.show();
+        }
+    }
+
+    function focusElem(elem) {
+        if (!elem) return;
+        import('components/focusManager').then(({ default: focusManager }) => {
+            focusManager.focus(elem);
+        });
+    }
+
+    // Back on the remote inside a folder (of channels or of the catalog) goes up one level
+    // instead of leaving the page. The catalog player handles its own Back first.
     function onInputCommand(evt) {
-        if (evt.detail.command === 'back' && folders && currentFolder !== null) {
+        if (evt.detail.command !== 'back' || evt.defaultPrevented) return;
+        if (folders && currentFolder !== null) {
             evt.preventDefault();
             closeFolder(tabContent);
+        } else if (catalog?.back()) {
+            evt.preventDefault();
         }
     }
 
@@ -277,6 +314,7 @@ export default function (view, params, tabContent) {
     let folders = null;
     let currentFolder = null;
     let lastFolderIndex = 0;
+    let catalog = null;
     tabContent.querySelector('.btnFilter').addEventListener('click', function () {
         showFilterMenu(tabContent);
     });
@@ -311,5 +349,6 @@ export default function (view, params, tabContent) {
 
     self.destroy = function () {
         listenBack(false);
+        catalog?.destroy();
     };
 }

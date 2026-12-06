@@ -6,5 +6,9 @@ export interface LeCatalog {
 
 export function createCatalog(
     container: HTMLElement,
-    options: { getUrl: (path: string) => string; focus?: (elem: Element | null) => void }
+    options: {
+        getUrl: (path: string) => string;
+        focus?: (elem: Element | null) => void;
+        onChange?: (deep: boolean) => void;
+    }
 ): LeCatalog;
