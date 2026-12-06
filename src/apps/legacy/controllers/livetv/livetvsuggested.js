@@ -202,7 +202,8 @@ function getDefaultTabIndex(folderId) {
         case LibraryTab.SeriesTimers:
             return 5;
         default:
-            return 0;
+            // LE Jellyfin: open on Channels, which shows the IPTV folders (see livetvchannels.js).
+            return 2;
     }
 }
 
