@@ -12,8 +12,7 @@ export const LibraryRoutes: LibraryRoute[] = [
             {
                 index: 0,
                 label: 'Programs',
-                view: LibraryTab.Programs,
-                isDefault: true
+                view: LibraryTab.Programs
             },
             {
                 index: 1,
@@ -23,7 +22,9 @@ export const LibraryRoutes: LibraryRoute[] = [
             {
                 index: 2,
                 label: 'Channels',
-                view: LibraryTab.Channels
+                view: LibraryTab.Channels,
+                // LE Jellyfin: Live TV opens on Channels, which shows the IPTV folders.
+                isDefault: true
             },
             {
                 index: 3,

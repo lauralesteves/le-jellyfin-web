@@ -7,6 +7,7 @@ import type { LibraryTabContent } from 'types/libraryTabContent';
 import GenresView from './GenresView';
 import GuideView from './GuideView';
 import ItemsView from './ItemsView';
+import LeFoldersView from './LeFoldersView';
 import ProgramsSectionView from './ProgramsSectionView';
 import SuggestionsSectionView from './SuggestionsSectionView';
 import UpcomingView from './UpcomingView';
@@ -55,6 +56,13 @@ const PageTabContent: FC<PageTabContentProps> = ({ parentId, currentTab }) => {
                 collectionType={currentTab.collectionType ?? undefined}
                 itemType={currentTab.itemType || []}
             />
+        );
+    }
+
+    // LE Jellyfin: Live TV channels grouped by the IPTV folders (Channels is a Live TV only tab).
+    if (currentTab.viewType === LibraryTab.Channels) {
+        return (
+            <LeFoldersView />
         );
     }
 
