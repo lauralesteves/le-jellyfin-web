@@ -3,6 +3,7 @@ import Headroom from 'headroom.js';
 
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
+import leIcon from 'assets/img/le/icon.png';
 import { getUserViewsQuery } from 'hooks/api/useUserViews';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -689,7 +690,8 @@ let navDrawerInstance;
 let mainDrawerButton;
 let headerHomeButton;
 let currentDrawerType;
-let documentTitle = 'Jellyfin';
+// LE Jellyfin: the app name, not the server's.
+const documentTitle = 'LE Jellyfin';
 let pageTitleElement;
 let headerBackButton;
 let headerUserButton;
@@ -725,8 +727,7 @@ function setTabs (type, selectedIndex, builder) {
 const fetchServerName = (_apiClient) => {
     _apiClient
         ?.getPublicSystemInfo()
-        .then(({ ServerName }) => {
-            documentTitle = ServerName || documentTitle;
+        .then(() => {
             document.title = documentTitle;
         })
         .catch(err => {
@@ -743,7 +744,7 @@ function setDefaultTitle () {
         pageTitleElement.classList.add('pageTitleWithLogo');
         pageTitleElement.classList.add('pageTitleWithDefaultLogo');
         pageTitleElement.style.backgroundImage = null;
-        pageTitleElement.innerHTML = '';
+        pageTitleElement.innerHTML = '<img class="leLogoIcon" src="' + leIcon + '" alt="" aria-hidden="true"><span>LE Jellyfin</span>';
     }
 
     document.title = documentTitle;
