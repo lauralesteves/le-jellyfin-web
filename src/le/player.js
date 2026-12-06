@@ -58,12 +58,12 @@ export function play(url, title, onClose) {
     video.setAttribute('playsinline', '');
     const bar = el('div');
     bar.style.cssText = 'position:absolute;top:0;left:0;right:0;padding:1.2em 1.5em;display:flex;align-items:center;'
-        + 'gap:1em;background:linear-gradient(#000c,#0000);color:#fff;font-size:1.3em;transition:opacity .4s;';
+        + 'background:linear-gradient(#000c,#0000);color:#fff;font-size:1.3em;transition:opacity .4s;';
     const closeBtn = el('button', 'paper-icon-button-light');
     closeBtn.type = 'button';
     closeBtn.setAttribute('title', 'Fechar');
     closeBtn.innerHTML = '<span class="material-icons close" aria-hidden="true"></span>';
-    closeBtn.style.cssText = 'color:#fff;';
+    closeBtn.style.cssText = 'color:#fff;margin-right:1em;';
     bar.appendChild(closeBtn);
     bar.appendChild(el('div', null, title || ''));
     const message = el('div');
