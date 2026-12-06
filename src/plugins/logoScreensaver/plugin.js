@@ -1,4 +1,4 @@
-import icon from 'assets/img/le/icon.png';
+import icon from 'assets/img/le/icon-512.png';
 
 import { PluginType } from 'constants/pluginType';
 import { randomInt } from 'utils/number';
