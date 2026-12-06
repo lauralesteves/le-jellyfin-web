@@ -2,7 +2,8 @@ import { LibraryTab } from 'types/libraryTab';
 import type { LibraryTabContent } from 'types/libraryTabContent';
 import { SectionType } from 'types/sections';
 
-const seriestimersTabContent: LibraryTabContent = {
+// LE Jellyfin: tab hidden, kept (exported) so upstream merges stay small.
+export const seriestimersTabContent: LibraryTabContent = {
     viewType: LibraryTab.SeriesTimers,
     isPaginationEnabled: false,
     isBtnFilterEnabled: false,
@@ -11,7 +12,8 @@ const seriestimersTabContent: LibraryTabContent = {
     isAlphabetPickerEnabled: false
 };
 
-const scheduleTabContent: LibraryTabContent = {
+// LE Jellyfin: tab hidden, kept (exported) so upstream merges stay small.
+export const scheduleTabContent: LibraryTabContent = {
     viewType: LibraryTab.Schedule,
     sectionsView: {
         programSections: [SectionType.ActiveRecordings],
@@ -19,7 +21,8 @@ const scheduleTabContent: LibraryTabContent = {
     }
 };
 
-const recordingsTabContent: LibraryTabContent = {
+// LE Jellyfin: tab hidden, kept (exported) so upstream merges stay small.
+export const recordingsTabContent: LibraryTabContent = {
     viewType: LibraryTab.Recordings,
     sectionsView: {
         programSections: [
@@ -40,7 +43,8 @@ const channelsTabContent: LibraryTabContent = {
     isAlphabetPickerEnabled: false
 };
 
-const programsTabContent: LibraryTabContent = {
+// LE Jellyfin: tab hidden, kept (exported) so upstream merges stay small.
+export const programsTabContent: LibraryTabContent = {
     viewType: LibraryTab.Programs,
     sectionsView: {
         programSections: [
@@ -54,17 +58,24 @@ const programsTabContent: LibraryTabContent = {
     }
 };
 
-const guideTabContent: LibraryTabContent = {
+// LE Jellyfin: tab hidden, kept (exported) so upstream merges stay small.
+export const guideTabContent: LibraryTabContent = {
     viewType: LibraryTab.Guide
 };
 
+const leCatalogTabContent: LibraryTabContent = {
+    viewType: LibraryTab.LeCatalog,
+    isPaginationEnabled: false,
+    isBtnFilterEnabled: false,
+    isBtnGridListEnabled: false,
+    isBtnSortEnabled: false,
+    isAlphabetPickerEnabled: false
+};
+
+// LE Jellyfin: Canais and Catálogo only (see libraryRoutes).
 const liveTvViews: Record<number, LibraryTabContent> = {
-    0: programsTabContent,
-    1: guideTabContent,
-    2: channelsTabContent,
-    3: recordingsTabContent,
-    4: scheduleTabContent,
-    5: seriestimersTabContent
+    0: channelsTabContent,
+    1: leCatalogTabContent
 };
 
 export default liveTvViews;
