@@ -49,9 +49,12 @@ export function getQueryPagingHtml (options) {
 
     html += '<div class="listPaging">';
 
-    html += '<span style="vertical-align:middle;">';
-    html += globalize.translate('ListPaging', recordsStart, recordsEnd, totalRecordCount);
-    html += '</span>';
+    // LE Jellyfin: no "1-100 de 226" counter.
+    if (showControls) {
+        html += '<span style="vertical-align:middle;">';
+        html += globalize.translate('ListPaging', recordsStart, recordsEnd, totalRecordCount);
+        html += '</span>';
+    }
 
     if (showControls || options.viewButton || options.filterButton || options.sortButton || options.addLayoutButton) {
         html += '<div style="display:inline-block;">';

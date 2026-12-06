@@ -32,7 +32,8 @@ const UserSettingField = {
     LibraryPageSize: 'libraryPageSize'
 };
 
-const DEFAULT_LIBRARY_PAGE_SIZE = 100;
+// LE Jellyfin: no paging (see userSettings.libraryPageSize).
+const DEFAULT_LIBRARY_PAGE_SIZE = 0;
 
 const UserSettingsContext = createContext<UserSettings>({
     disableCustomCss: false,
