@@ -12,6 +12,9 @@ import useCurrentTab from 'hooks/useCurrentTab';
 import globalize from 'lib/globalize';
 
 const LIBRARY_VIEW_MENU_ID = 'library-view-menu';
+// LE Jellyfin: up to this many views show as buttons side by side instead of a dropdown, so
+// Streaming's Canais and Catálogo are both in sight.
+const INLINE_VIEWS_MAX = 3;
 
 const LibraryViewMenu: FC = () => {
     const location = useLocation();
@@ -29,10 +32,43 @@ const LibraryViewMenu: FC = () => {
         setMenuAnchorEl(null);
     }, []);
 
+    const onInlineClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
+        searchParams.set('tab', event.currentTarget.dataset.index ?? '0');
+        setSearchParams(searchParams);
+    }, [ searchParams, setSearchParams ]);
+
     const currentRoute = LibraryRoutes.find(({ path }) => path === location.pathname);
     const currentTab = currentRoute?.views.find(({ index }) => index === activeTab);
 
-    if (!currentTab) return null;
+    if (!currentTab || !currentRoute) return null;
+
+    if (currentRoute.views.length <= INLINE_VIEWS_MAX) {
+        return (
+            <>
+                {currentRoute.views.map(tab => (
+                    <Button
+                        key={tab.view}
+                        variant='text'
+                        size='large'
+                        color='inherit'
+                        data-index={tab.index}
+                        onClick={onInlineClick}
+                        aria-current={tab.index === currentTab.index ? 'page' : undefined}
+                        sx={{
+                            opacity: tab.index === currentTab.index ? 1 : 0.6,
+                            borderBottom: 2,
+                            borderColor: tab.index === currentTab.index ? 'primary.main' : 'transparent',
+                            borderRadius: 0
+                        }}
+                    >
+                        <Typography variant='h2' component='span'>
+                            {globalize.translate(tab.label)}
+                        </Typography>
+                    </Button>
+                ))}
+            </>
+        );
+    }
 
     return (
         <>
