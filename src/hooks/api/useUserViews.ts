@@ -13,6 +13,10 @@ const fetchUserViews = async (
 ) => {
     const response = await getUserViewApi(api)
         .getUserViews(params, options);
+    // LE Jellyfin: the server names the Live TV library "TV ao Vivo" and has no setting for it.
+    response.data.Items?.forEach(view => {
+        if (view.CollectionType === 'livetv') view.Name = 'Streaming';
+    });
     return response.data;
 };
 
