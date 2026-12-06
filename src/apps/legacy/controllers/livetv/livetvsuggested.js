@@ -6,8 +6,6 @@ import loading from 'components/loading/loading';
 import * as mainTabsManager from 'components/maintabsmanager';
 import globalize from 'lib/globalize';
 import inputManager from 'scripts/inputManager';
-import * as userSettings from 'scripts/settings/userSettings';
-import { LibraryTab } from 'types/libraryTab';
 import Dashboard from 'utils/dashboard';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
@@ -156,18 +154,12 @@ function renderItems(page, items, sectionClass, overlayButton, cardOptions) {
 }
 
 function getTabs() {
+    // LE Jellyfin: only Canais (IPTV folders) and Catálogo (the panel's movies and series). Without
+    // a guide or recordings the stock Programs/Guide/Recordings/Schedule/Series tabs are empty.
     return [{
-        name: globalize.translate('Programs')
-    }, {
-        name: globalize.translate('Guide')
-    }, {
         name: globalize.translate('Channels')
     }, {
-        name: globalize.translate('Recordings')
-    }, {
-        name: globalize.translate('Schedule')
-    }, {
-        name: globalize.translate('Series')
+        name: 'Catálogo'
     }];
 }
 
@@ -189,22 +181,9 @@ function setScrollClasses(elem, scrollX) {
     }
 }
 
-function getDefaultTabIndex(folderId) {
-    switch (userSettings.get('landing-' + folderId)) {
-        case LibraryTab.Guide:
-            return 1;
-        case LibraryTab.Channels:
-            return 2;
-        case LibraryTab.Recordings:
-            return 3;
-        case LibraryTab.Schedule:
-            return 4;
-        case LibraryTab.SeriesTimers:
-            return 5;
-        default:
-            // LE Jellyfin: open on Channels, which shows the IPTV folders (see livetvchannels.js).
-            return 2;
-    }
+function getDefaultTabIndex() {
+    // LE Jellyfin: always open on Canais.
+    return 0;
 }
 
 export default function (view, params) {
@@ -235,53 +214,15 @@ export default function (view, params) {
     }
 
     function getTabController(page, index, callback) {
-        let depends;
-
-        // TODO int is a little hard to read
-        switch (index) {
-            case 0:
-                depends = 'livetvsuggested';
-                break;
-
-            case 1:
-                depends = 'livetvguide';
-                break;
-
-            case 2:
-                depends = 'livetvchannels';
-                break;
-
-            case 3:
-                depends = 'livetvrecordings';
-                break;
-
-            case 4:
-                depends = 'livetvschedule';
-                break;
-
-            case 5:
-                depends = 'livetvseriestimers';
-                break;
-        }
+        // LE Jellyfin: 0 = Canais (folders), 1 = Catálogo.
+        const depends = index === 1 ? 'lecatalog' : 'livetvchannels';
 
         import(`../livetv/${depends}`).then(({ default: ControllerFactory }) => {
-            let tabContent;
-
-            if (index === 0) {
-                tabContent = view.querySelector(`.pageTabContent[data-index="${index}"]`);
-                self.tabContent = tabContent;
-            }
-
             let controller = tabControllers[index];
 
             if (!controller) {
-                tabContent = view.querySelector(`.pageTabContent[data-index="${index}"]`);
-
-                if (index === 0) {
-                    controller = self;
-                } else {
-                    controller = new ControllerFactory(view, params, tabContent);
-                }
+                const tabContent = view.querySelector(`.pageTabContent[data-index="${index}"]`);
+                controller = new ControllerFactory(view, params, tabContent);
 
                 tabControllers[index] = controller;
 
@@ -330,7 +271,7 @@ export default function (view, params) {
 
     let isViewRestored;
     const self = this;
-    let currentTabIndex = parseInt(params.tab || getDefaultTabIndex('livetv'), 10);
+    let currentTabIndex = parseInt(params.tab || getDefaultTabIndex(), 10);
     let initialTabIndex = currentTabIndex;
     let lastFullRender = 0;
     [].forEach.call(view.querySelectorAll('.sectionTitleTextButton-programs'), function (link) {
