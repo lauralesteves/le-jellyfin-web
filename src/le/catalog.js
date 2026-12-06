@@ -6,7 +6,7 @@
 // Levels: home (movie and series folders) > folder (posters) > series (seasons) > season (episodes).
 // It sits below Canais on the Streaming page; options.onChange(deep) tells the page when it leaves
 // (or returns to) the home level, so the page can hide the channels meanwhile.
-import { folderInfo } from './folders';
+import { folderInfo, orderedGroups } from './folders';
 import { phosphor } from './icons';
 import { play, isOpen } from './player';
 
@@ -27,7 +27,7 @@ function getJson(url) {
 
 // The home is a list (there are ~45 folders), in columns on wide screens. Flex, not grid: the
 // LG's webOS 3.4 browser has no CSS grid.
-const STYLE = '.leCatList{display:flex;flex-wrap:wrap;margin:0 -.4em 1.5em;}'
+const STYLE = '.leCatList{display:flex;flex-wrap:wrap;margin:0 -.4em 1.2em;}'
     + '.leCatRow{box-sizing:border-box;width:calc(100% - .8em);margin:.25em .4em;padding:.55em .9em;display:flex;'
     + 'align-items:center;background:rgba(255,255,255,.06);border:0;border-radius:.5em;color:inherit;'
     + 'font:inherit;font-size:1.05em;text-align:left;cursor:pointer;outline:none;}'
@@ -178,18 +178,19 @@ export function createCatalog(container, options) {
         return loadIndex().then(function (data) {
             if (destroyed) return;
             ensureStyle();
-            const series = data.series.map(function (f, i) {
-                return folderRow(1000 + i, 'series', f);
-            }).join('');
-            const movies = data.movies.map(function (f, i) {
-                return folderRow(i, 'movies', f);
-            }).join('');
-            const list = function (html) {
-                return '<div class="leCatList padded-left padded-right">' + html + '</div>';
+            // Each group is its own list, so there is a gap between groups.
+            const groupedLists = function (kind, folders, offset) {
+                return orderedGroups(kind, folders).map(function (group) {
+                    return '<div class="leCatList padded-left padded-right">' + group.map(function (e) {
+                        return folderRow(offset + e.index, kind, e.folder);
+                    }).join('') + '</div>';
+                }).join('');
             };
+            const series = groupedLists('series', data.series, 1000);
+            const movies = groupedLists('movies', data.movies, 0);
             container.innerHTML = '<h2 class="sectionTitle sectionTitle-cards padded-left">Catálogo</h2>'
-                + '<h3 class="padded-left" style="margin:.2em 0 .4em;opacity:.8;">Séries</h3>' + list(series)
-                + '<h3 class="padded-left" style="margin:.2em 0 .4em;opacity:.8;">Filmes</h3>' + list(movies);
+                + '<h3 class="padded-left" style="margin:.2em 0 .4em;opacity:.8;">Séries</h3>' + series
+                + '<h3 class="padded-left" style="margin:.2em 0 .4em;opacity:.8;">Filmes</h3>' + movies;
             bind('.leCatFolder', function (i, node) {
                 top().focusIndex = Array.prototype.indexOf.call(container.querySelectorAll('.leCatFolder'), node);
                 const kind = i >= 1000 ? 'series' : 'movies';
