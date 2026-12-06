@@ -354,7 +354,7 @@ const config = {
                 ]
             },
             {
-                test: /\.(ico|png|jpg|gif|svg)$/i,
+                test: /\.(ico|png|jpg|gif|svg|webp)$/i,
                 type: 'asset/resource'
             },
             {

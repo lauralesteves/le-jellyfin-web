@@ -8,6 +8,7 @@ import Events from 'utils/events';
 import { setFilterStatus } from 'components/filterdialog/filterIndicator';
 import globalize from 'lib/globalize';
 import { createCatalog } from 'le/catalog';
+import { channelFolderImage } from 'le/channelFolders';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 
@@ -180,12 +181,16 @@ export default function (view, params, tabContent) {
         setFlatControls(context, false);
         const html = folders.map(function (folder, index) {
             const count = folder.channels.length;
+            const image = channelFolderImage(folder.name);
+            const art = image ?
+                ' style="background-image:url(\'' + image + '\');background-size:cover;background-position:center;"' :
+                '';
             return '<button type="button" class="card squareCard card-hoverable leFolder" data-index="' + index + '">'
                 + '<div class="cardBox cardBox-bottompadded">'
                 + '<div class="cardScalable">'
                 + '<div class="cardPadder cardPadder-square"></div>'
-                + '<div class="cardImageContainer coveredImage defaultCardBackground defaultCardBackground' + ((index % 5) + 1) + ' cardContent">'
-                + '<span class="cardImageIcon material-icons folder" aria-hidden="true"></span>'
+                + '<div class="cardImageContainer coveredImage defaultCardBackground defaultCardBackground' + ((index % 5) + 1) + ' cardContent"' + art + '>'
+                + (image ? '' : '<span class="cardImageIcon material-icons folder" aria-hidden="true"></span>')
                 + '</div></div>'
                 + '<div class="cardText cardTextCentered cardText-first">' + escapeHtml(folder.name) + '</div>'
                 + '<div class="cardText cardTextCentered cardText-secondary">' + count + (count === 1 ? ' canal' : ' canais') + '</div>'

@@ -15,6 +15,7 @@ import globalize from 'lib/globalize';
 import type { ItemDto } from 'types/base/models/item-dto';
 import type { CardOptions } from 'types/cardOptions';
 import { createCatalog } from 'le/catalog';
+import { channelFolderImage } from 'le/channelFolders';
 
 import ItemsView from './ItemsView';
 
@@ -121,9 +122,20 @@ const LeFoldersView: FC = () => {
                             <div className='cardBox cardBox-bottompadded'>
                                 <div className='cardScalable'>
                                     <div className='cardPadder cardPadder-square' />
-                                    <div className={`cardImageContainer coveredImage defaultCardBackground defaultCardBackground${(index % 5) + 1} cardContent`}>
-                                        <span className='cardImageIcon material-icons folder' aria-hidden='true' />
-                                    </div>
+                                    {channelFolderImage(folder.name) ? (
+                                        <div
+                                            className='cardImageContainer coveredImage cardContent'
+                                            style={{
+                                                backgroundImage: `url('${channelFolderImage(folder.name)}')`,
+                                                backgroundSize: 'cover',
+                                                backgroundPosition: 'center'
+                                            }}
+                                        />
+                                    ) : (
+                                        <div className={`cardImageContainer coveredImage defaultCardBackground defaultCardBackground${(index % 5) + 1} cardContent`}>
+                                            <span className='cardImageIcon material-icons folder' aria-hidden='true' />
+                                        </div>
+                                    )}
                                 </div>
                                 <div className='cardText cardTextCentered cardText-first'>{folder.name}</div>
                                 <div className='cardText cardTextCentered cardText-secondary'>
