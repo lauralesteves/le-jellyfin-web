@@ -6,6 +6,8 @@
 // Levels: home (movie and series folders) > folder (posters) > series (seasons) > season (episodes).
 // It sits below Canais on the Streaming page; options.onChange(deep) tells the page when it leaves
 // (or returns to) the home level, so the page can hide the channels meanwhile.
+import { folderInfo } from './folders';
+import { phosphor } from './icons';
 import { play, isOpen } from './player';
 
 const PAGE = 60;
@@ -21,6 +23,45 @@ function getJson(url) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
     });
+}
+
+// The home is a list (there are ~45 folders), in columns on wide screens. Flex, not grid: the
+// LG's webOS 3.4 browser has no CSS grid.
+const STYLE = '.leCatList{display:flex;flex-wrap:wrap;margin:0 -.4em 1.5em;}'
+    + '.leCatRow{box-sizing:border-box;width:calc(100% - .8em);margin:.25em .4em;padding:.55em .9em;display:flex;'
+    + 'align-items:center;background:rgba(255,255,255,.06);border:0;border-radius:.5em;color:inherit;'
+    + 'font:inherit;font-size:1.05em;text-align:left;cursor:pointer;outline:none;}'
+    + '.leCatRow:hover,.leCatRow:focus{background:rgba(255,255,255,.2);}'
+    + '.leCatRow:focus{box-shadow:0 0 0 .15em #00f0ff;}'
+    + '.leCatRowIcon{flex:0 0 auto;width:2.4em;height:1.6em;margin-right:.9em;display:flex;align-items:center;justify-content:center;}'
+    + '.leCatRowIcon img{max-width:100%;max-height:100%;}'
+    + '.leCatRowIcon .lePh{width:1.6em;height:1.6em;color:#00f0ff;}'
+    + '.leCatRowName{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}'
+    + '.leCatRowCount{flex:0 0 auto;margin-left:1em;opacity:.6;font-size:.9em;}'
+    + '@media (min-width:50em){.leCatRow{width:calc(50% - .8em);}}'
+    + '@media (min-width:80em){.leCatRow{width:calc(33.333% - .8em);}}'
+    + '@media (min-width:110em){.leCatRow{width:calc(25% - .8em);}}';
+
+function ensureStyle() {
+    if (document.getElementById('leCatStyle')) return;
+    const style = document.createElement('style');
+    style.id = 'leCatStyle';
+    style.textContent = STYLE;
+    document.head.appendChild(style);
+}
+
+function folderRow(index, kind, folder) {
+    const info = folderInfo(kind, folder.name);
+    const icon = info.logo ?
+        '<img src="' + info.logo + '" alt="" aria-hidden="true">' :
+        phosphor(info.icon);
+    let unit = kind === 'series' ? 'série' : 'filme';
+    if (folder.count !== 1) unit += 's';
+    return '<button type="button" class="leCatRow leCatFolder" data-index="' + index + '">'
+        + '<span class="leCatRowIcon">' + icon + '</span>'
+        + '<span class="leCatRowName">' + escapeHtml(info.name) + '</span>'
+        + '<span class="leCatRowCount">' + folder.count + ' ' + unit + '</span>'
+        + '</button>';
 }
 
 function folderCard(index, name, sub, icon) {
@@ -136,15 +177,19 @@ export function createCatalog(container, options) {
         setLoading('Carregando o catálogo…');
         return loadIndex().then(function (data) {
             if (destroyed) return;
-            const movies = data.movies.map(function (f, i) {
-                return folderCard(i, f.name, f.count + ' filmes', 'movie');
-            }).join('');
+            ensureStyle();
             const series = data.series.map(function (f, i) {
-                return folderCard(1000 + i, f.name, f.count + ' séries', 'tv');
+                return folderRow(1000 + i, 'series', f);
             }).join('');
-            // One row: the movie folders, then the series folders (icon and count tell them apart).
+            const movies = data.movies.map(function (f, i) {
+                return folderRow(i, 'movies', f);
+            }).join('');
+            const list = function (html) {
+                return '<div class="leCatList padded-left padded-right">' + html + '</div>';
+            };
             container.innerHTML = '<h2 class="sectionTitle sectionTitle-cards padded-left">Catálogo</h2>'
-                + grid(movies + series);
+                + '<h3 class="padded-left" style="margin:.2em 0 .4em;opacity:.8;">Séries</h3>' + list(series)
+                + '<h3 class="padded-left" style="margin:.2em 0 .4em;opacity:.8;">Filmes</h3>' + list(movies);
             bind('.leCatFolder', function (i, node) {
                 top().focusIndex = Array.prototype.indexOf.call(container.querySelectorAll('.leCatFolder'), node);
                 const kind = i >= 1000 ? 'series' : 'movies';
@@ -157,7 +202,7 @@ export function createCatalog(container, options) {
     }
 
     function renderFolder(state) {
-        setLoading('Carregando ' + state.folder.name + '…');
+        setLoading('Carregando ' + folderInfo(state.kind, state.folder.name).name + '…');
         return Promise.all([loadIndex(), loadList(state.kind, state.folder.id)]).then(function (results) {
             if (destroyed) return;
             const items = results[1];
@@ -169,7 +214,7 @@ export function createCatalog(container, options) {
                 html += posterCard(i, it.n, sub, it.p, state.kind === 'series' ? 'tv' : 'movie');
             }
             if (shown < items.length) html += moreCard();
-            container.innerHTML = header(state.folder.name + ' (' + items.length + ')') + grid(html);
+            container.innerHTML = header(folderInfo(state.kind, state.folder.name).name + ' (' + items.length + ')') + grid(html);
             bind('.leCatItem', function (i) {
                 const it = items[i];
                 state.focusIndex = i;
