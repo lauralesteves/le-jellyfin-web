@@ -6,11 +6,17 @@
 // Levels: home (movie and series folders) > folder (posters) > series (seasons) > season (episodes).
 // It sits below Canais on the Streaming page; options.onChange(deep) tells the page when it leaves
 // (or returns to) the home level, so the page can hide the channels meanwhile.
+import layoutManager from 'components/layoutManager';
 import { folderInfo, orderedGroups } from './folders';
 import { phosphor } from './icons';
 import { play, isOpen } from './player';
 
 const PAGE = 60;
+
+// The TV layout outlines the focused card only when it has show-focus (as cardBuilder does).
+function focusClass() {
+    return layoutManager.tv ? ' show-focus' : '';
+}
 
 function escapeHtml(text) {
     const div = document.createElement('div');
@@ -65,7 +71,7 @@ function folderRow(index, kind, folder) {
 }
 
 function folderCard(index, name, sub, icon) {
-    return '<button type="button" class="card squareCard card-hoverable leCatFolder" data-index="' + index + '">'
+    return '<button type="button" class="card squareCard card-hoverable leCatFolder' + focusClass() + '" data-index="' + index + '">'
         + '<div class="cardBox cardBox-bottompadded"><div class="cardScalable">'
         + '<div class="cardPadder cardPadder-square"></div>'
         + '<div class="cardImageContainer coveredImage defaultCardBackground defaultCardBackground' + ((index % 5) + 1) + ' cardContent">'
@@ -79,7 +85,7 @@ function posterCard(index, name, sub, image, icon) {
     const background = image ?
         ' style="background-image:url(\'' + encodeURI(image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center;"' :
         '';
-    return '<button type="button" class="card portraitCard card-hoverable leCatItem" data-index="' + index + '">'
+    return '<button type="button" class="card portraitCard card-hoverable leCatItem' + focusClass() + '" data-index="' + index + '">'
         + '<div class="cardBox cardBox-bottompadded"><div class="cardScalable">'
         + '<div class="cardPadder cardPadder-portrait"></div>'
         + '<div class="cardImageContainer coveredImage defaultCardBackground defaultCardBackground' + ((index % 5) + 1) + ' cardContent"' + background + '>'
@@ -91,7 +97,7 @@ function posterCard(index, name, sub, image, icon) {
 }
 
 function moreCard() {
-    return '<button type="button" class="card portraitCard card-hoverable leCatMore">'
+    return '<button type="button" class="card portraitCard card-hoverable leCatMore' + focusClass() + '">'
         + '<div class="cardBox cardBox-bottompadded"><div class="cardScalable">'
         + '<div class="cardPadder cardPadder-portrait"></div>'
         + '<div class="cardImageContainer coveredImage defaultCardBackground defaultCardBackground1 cardContent">'

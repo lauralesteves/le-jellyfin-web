@@ -1,6 +1,7 @@
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import imageLoader from 'components/images/imageLoader';
 import libraryBrowser from 'scripts/libraryBrowser';
+import layoutManager from 'components/layoutManager';
 import loading from 'components/loading/loading';
 import inputManager from 'scripts/inputManager';
 import * as userSettings from 'scripts/settings/userSettings';
@@ -185,7 +186,7 @@ export default function (view, params, tabContent) {
             const art = image ?
                 ' style="background-image:url(\'' + image + '\');background-size:cover;background-position:center;"' :
                 '';
-            return '<button type="button" class="card squareCard card-hoverable leFolder" data-index="' + index + '">'
+            return '<button type="button" class="card squareCard card-hoverable leFolder' + (layoutManager.tv ? ' show-focus' : '') + '" data-index="' + index + '">'
                 + '<div class="cardBox cardBox-bottompadded">'
                 + '<div class="cardScalable">'
                 + '<div class="cardPadder cardPadder-square"></div>'
