@@ -107,19 +107,20 @@ html {
     }
 }
 
+// LE Jellyfin: our icon and the name as text (the stock banner is an image with "Jellyfin").
 .pageTitleWithDefaultLogo {
-    background-image:
-        if(
-            /* NOTE: Stylelint seems to lack support for if() syntax currently */
-            /* stylelint-disable-next-line @stylistic/function-whitespace-after */
-            sass($dark): url(@jellyfin/ux-web/banner-light.png);
-            /* stylelint-disable-next-line @stylistic/function-whitespace-after */
-            else: url(@jellyfin/ux-web/banner-dark.png);
-        );
+    background-image: none;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
 
-    .layout-tv & {
-        background-image: url(@jellyfin/ux-web/icon-transparent.png);
-    }
+// A margin, not flex gap: webOS 3.4 (Chromium 38) has no gap in flexbox.
+.leLogoIcon {
+    height: 1.6em;
+    width: 1.6em;
+    border-radius: 22%;
+    margin-right: 0.5em;
 }
 
 .backgroundContainer,

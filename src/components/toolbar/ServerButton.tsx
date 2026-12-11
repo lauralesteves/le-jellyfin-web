@@ -1,15 +1,14 @@
-import icon from '@jellyfin/ux-web/icon-transparent.png';
 import Button from '@mui/material/Button/Button';
 import React, { FC } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useSystemInfo } from 'hooks/useSystemInfo';
 
+import icon from 'assets/img/le/icon.png';
+
 const ServerButton: FC = () => {
-    const {
-        data: systemInfo,
-        isPending
-    } = useSystemInfo();
+    // LE Jellyfin: the app name instead of the server's; still waits for the server like upstream.
+    const { isPending } = useSystemInfo();
 
     return (
         <Button
@@ -30,7 +29,7 @@ const ServerButton: FC = () => {
             component={Link}
             to='/'
         >
-            {isPending ? '' : (systemInfo?.ServerName || 'Jellyfin')}
+            {isPending ? '' : 'LE Jellyfin'}
         </Button>
     );
 };

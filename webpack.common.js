@@ -86,7 +86,8 @@ const config = {
                 'robots.txt',
                 {
                     from: 'touchicon*.png',
-                    context: path.resolve(__dirname, 'node_modules/@jellyfin/ux-web/favicons'),
+                    // LE Jellyfin: our icon instead of the Jellyfin one.
+                    context: path.resolve(__dirname, 'src/assets/img/le'),
                     to: 'favicons'
                 },
                 ...Assets.map(asset => {
